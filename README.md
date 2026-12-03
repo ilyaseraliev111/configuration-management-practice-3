@@ -51,6 +51,16 @@ python -m unittest discover -s tests -v
 
 ## Этап 3: память и интерпретатор
 
+Быстрая демонстрация на этой ветке из корня проекта:
+
+```powershell
+python examples/demo_stage3.py
+```
+
+Скрипт сам подставляет пути и проверяет результат.
+
+Для прямого запуска через CLI:
+
 ```sh
 python -m src.main assemble examples/copy.asm out/copy.bin
 python -m src.main run out/copy.bin out/copy.json --range 80 84
