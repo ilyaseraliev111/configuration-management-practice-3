@@ -8,7 +8,27 @@
 Выполнены этапы 1–4. Тестовая задача с поэлементным `NOT` вектора
 относится к этапу 5 и в эту версию не входит.
 
-## Запуск
+## Быстрый запуск по веткам
+
+Открой терминал в папке с `README.md`. Выбери нужную пару команд:
+
+```powershell
+git switch stage1-ir
+python examples/demo_stage1.py
+git switch stage2-binary
+python examples/demo_stage2.py
+git switch stage3-memory
+python examples/demo_stage3.py
+git switch stage4-not
+python examples/demo_stage4.py
+```
+
+Скрипт сам передаёт пути и параметры в CLI, показывает результат
+и сверяет его с ожидаемым. В конце появится сообщение
+«Этап N: все проверки пройдены». Для возврата — `git switch main`.
+Если в Windows команда `python` не находится, используй `py -3`.
+
+## Ручной запуск с параметрами
 
 Python 3.10 или новее. Используется стандартная библиотека:
 устанавливать зависимости и отдельно собирать проект не нужно.
@@ -98,7 +118,7 @@ cat out/not.json
 
 ## Примеры и проверка
 
-Автоматические тесты и демонстрация через CLI:
+На `main`: автоматические тесты и совместная демонстрация этапов 2–4:
 
 ```sh
 python -m unittest discover -s tests -v
@@ -132,15 +152,13 @@ python -m json.tool out/copy.json
 | `stage4-not`, `main` | Побитовое «не» и проверка АЛУ |
 
 ```sh
-git log --reverse --oneline
-git switch stage1-ir
-python -m src.main assemble examples/opcodes.asm out/opcodes.bin --test
-git switch main
+git log --all --oneline --graph
 ```
 
 Первый этап даёт `A=7, B=23`, `A=11`, `A=15, B=52`, `A=1`.
-В нём бинарник ещё не записывается. Ветка `main` содержит все четыре
-коммита. Бинарники и дампы в `out/` не отслеживаются Git.
+В нём бинарник ещё не записывается. Все четыре исходных коммита
+сохранены; команды запуска добавлены следующими коммитами.
+Бинарники и дампы в `out/` не отслеживаются Git.
 
 ## Структура кода
 

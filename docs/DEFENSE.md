@@ -2,15 +2,14 @@
 
 Открой терминал в папке проекта. В Windows блоки ниже вводятся
 в PowerShell; если команда `python` не находится, используй `py -3`.
-Каждый этап отмечен отдельной веткой и коммитом.
+Перейди на ветку этапа и запусти её демонстрационный скрипт.
+Пути к файлам, режим проверки и диапазон дампа он подставит сам.
 
 ## 1. Поля команд
 
 ```powershell
-git log --reverse --oneline
 git switch stage1-ir
-python -m src.main assemble examples/opcodes.asm out/opcodes.bin --test
-git switch main
+python examples/demo_stage1.py
 ```
 
 Ожидается: `A=7, B=23`, `A=11`, `A=15, B=52`, `A=1`.
@@ -20,7 +19,8 @@ git switch main
 ## 2. Машинный код
 
 ```powershell
-.\run.bat assemble examples/opcodes.asm out/opcodes.bin --test
+git switch stage2-binary
+python examples/demo_stage2.py
 ```
 
 Ожидается:
@@ -41,13 +41,13 @@ git switch main
 ## 3. Чтение и запись памяти
 
 ```powershell
-.\run.bat assemble examples/copy.asm out/copy.bin
-.\run.bat run out/copy.bin out/copy.json --range 80 84
-Get-Content out/copy.json
+git switch stage3-memory
+python examples/demo_stage3.py
 ```
 
 В ячейках 80–84: 17, 0, 255, 4096, 65 535.
-Чтобы показать сохранённый исходник, повтори запуск с диапазоном 64–68.
+Для ручной проверки исходника используй команды из README,
+указав диапазон 64–68 в команде интерпретатора.
 Для копирования первого слова программа делает `LOAD 64` (брать адрес 64),
 `READ` (заменить адрес на хранящееся там число 17) и `STORE 80`
 (записать число в ячейку 80). Код и данные — слова одной памяти.
@@ -55,9 +55,8 @@ Get-Content out/copy.json
 ## 4. Побитовое «не»
 
 ```powershell
-.\run.bat assemble examples/not.asm out/not.bin
-.\run.bat run out/not.bin out/not.json --range 64 65
-Get-Content out/not.json
+git switch stage4-not
+python examples/demo_stage4.py
 ```
 
 В ячейке 64 получится 4 294 967 272 (hex `FFFFFFE8`),
@@ -67,3 +66,6 @@ Get-Content out/not.json
 
 Общая проверка: `python -m unittest discover -s tests -v`.
 Один запуск примеров этапов 2–4: `python -m examples.demo`.
+
+После показа: `git switch main`. Команды для ручного запуска
+с произвольным исходным файлом есть в README.
