@@ -1,15 +1,17 @@
-"""Интерфейс командной строки ассемблера."""
+"""Интерфейс командной строки ассемблера и интерпретатора."""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
-from .assembler import parse_program
+from .assembler import parse_integer, parse_program
 from .codec import encode_program, format_bytes
+from .interpreter import Machine
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Прочитать команду, пути и режим тестирования."""
+    """Прочитать команду, пути и параметры её выполнения."""
     parser = argparse.ArgumentParser(
         description="Учебная виртуальная машина: вариант 29.",
         allow_abbrev=False,
@@ -22,6 +24,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     assembler.add_argument("binary", type=Path, help="выходной бинарный файл")
     assembler.add_argument(
         "--test", action="store_true", help="вывести байты каждой команды"
+    )
+    interpreter = commands.add_parser(
+        "run", help="выполнить бинарную программу", allow_abbrev=False
+    )
+    interpreter.add_argument("binary", type=Path, help="входной бинарник")
+    interpreter.add_argument("dump", type=Path, help="выходной JSON-дамп")
+    interpreter.add_argument(
+        "--range", nargs=2, metavar=("START", "END"), type=parse_integer,
+        dest="dump_range", required=True, help="адреса дампа, включительно",
     )
     return parser.parse_args(argv)
 
@@ -45,11 +56,22 @@ def assemble(args: argparse.Namespace) -> None:
     print(f"Ассемблировано команд: {len(program)}")
 
 
+def interpret(args: argparse.Namespace) -> None:
+    """Выполнить бинарник и сохранить выбранные слова памяти в JSON."""
+    machine = Machine(args.binary.read_bytes())
+    machine.run()
+    result = machine.memory.snapshot(*args.dump_range)
+    target = output_path(args.binary, args.dump)
+    target.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(f"Выполнено команд: {machine.instruction_count}")
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Запустить ассемблер и вернуть код завершения."""
+    """Запустить выбранную команду и вернуть код завершения."""
     args = parse_args(argv)
+    commands = {"assemble": assemble, "run": interpret}
     try:
-        assemble(args)
+        commands[args.command](args)
     except (OSError, ValueError) as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
         return 1

@@ -1,5 +1,6 @@
 """Проверки интерфейса CLI и созданных файлов."""
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -57,3 +58,30 @@ class CliTests(unittest.TestCase):
             self.assertIn("строка 1", result.stderr)
             self.assertIn("NOT", result.stderr)
             self.assertEqual(target.read_bytes(), b"previous")
+
+
+    def test_run_writes_selected_addresses(self) -> None:
+        """CLI пишет JSON только для запрошенного диапазона."""
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "copy.bin"
+            dump = Path(folder) / "output dir" / "copy.dump.json"
+            assembled = run_cli("assemble", "examples/copy.asm", target)
+            self.assertEqual(assembled.returncode, 0, assembled.stderr)
+            result = run_cli("run", target, dump, "--range", "0x50", "84")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Выполнено команд: 25", result.stdout)
+            self.assertEqual(
+                json.loads(dump.read_text(encoding="utf-8")),
+                {"80": 17, "81": 0, "82": 255, "83": 4096, "84": 65535},
+            )
+
+    def test_reversed_range_does_not_create_dump(self) -> None:
+        """Диапазон с обратными границами завершается ошибкой."""
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / "one.bin"
+            binary.write_bytes(bytes.fromhex("07000000"))
+            dump = Path(folder) / "bad.dump.json"
+            result = run_cli("run", binary, dump, "--range", "8", "7")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("начало диапазона больше конца", result.stderr)
+            self.assertFalse(dump.exists())

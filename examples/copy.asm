@@ -1,0 +1,28 @@
+; Сначала записать 5 значений по адресам 64–68.
+LOAD 17
+STORE 64
+LOAD 0
+STORE 65
+LOAD 255
+STORE 66
+LOAD 4096
+STORE 67
+LOAD 65535
+STORE 68
+
+; Копировать каждую ячейку в диапазон 80–84.
+LOAD 64
+READ
+STORE 80
+LOAD 65
+READ
+STORE 81
+LOAD 66
+READ
+STORE 82
+LOAD 67
+READ
+STORE 83
+LOAD 68
+READ
+STORE 84
