@@ -41,11 +41,3 @@ def parse_program(source: str) -> list[Instruction]:
         except ValueError as exc:
             raise ValueError(f"строка {line_no}: {exc}") from exc
     return program
-
-
-def format_fields(instruction: Instruction) -> str:
-    """Представить поля A и B в формате контрольного задания."""
-    result = f"A={instruction.operation.value}"
-    if instruction.operand is not None:
-        result += f", B={instruction.operand}"
-    return result
