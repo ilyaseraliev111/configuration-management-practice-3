@@ -85,3 +85,17 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("начало диапазона больше конца", result.stderr)
             self.assertFalse(dump.exists())
+
+    def test_not_cli_dumps_unsigned_result(self) -> None:
+        """Выходной JSON хранит результат NOT и восстановленное число."""
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / "not.bin"
+            dump = Path(folder) / "not.dump.json"
+            assembled = run_cli("assemble", "examples/not.asm", binary)
+            self.assertEqual(assembled.returncode, 0, assembled.stderr)
+            result = run_cli("run", binary, dump, "--range", "64", "65")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                json.loads(dump.read_text(encoding="utf-8")),
+                {"64": 4294967272, "65": 23},
+            )

@@ -38,5 +38,7 @@ class Memory:
         check_address(end)
         if start > end:
             raise ValueError("начало диапазона больше конца")
-        return {str(address): self.read(address)
-                for address in range(start, end + 1)}
+        return {
+            str(address): self.read(address)
+            for address in range(start, end + 1)
+        }

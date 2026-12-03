@@ -66,3 +66,21 @@ class MachineTests(unittest.TestCase):
             with self.subTest(word=word):
                 with self.assertRaisesRegex(ValueError, "резервные биты"):
                     Machine(bytes.fromhex(word)).run()
+
+    def test_not_example(self) -> None:
+        """Инверсия 23 и повторная инверсия сохраняются в памяти."""
+        source = (ROOT / "examples/not.asm").read_text(encoding="utf-8")
+        machine = execute(source)
+        self.assertEqual(
+            machine.memory.snapshot(64, 65), {"64": 0xFFFFFFE8, "65": 23}
+        )
+
+    def test_not_zero_sets_all_32_bits(self) -> None:
+        """Инверсия нуля выставляет все 32 бита, а не только младшие 16."""
+        machine = execute("LOAD 0\nNOT\nSTORE 64")
+        self.assertEqual(machine.memory.read(64), 0xFFFFFFFF)
+
+    def test_not_result_outside_address_space_raises_on_read(self) -> None:
+        """Значение может быть словом данных, но не 24-битным адресом."""
+        with self.assertRaisesRegex(ValueError, "адресу 2: .*4294967295"):
+            execute("LOAD 0\nNOT\nREAD")

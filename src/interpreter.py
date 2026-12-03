@@ -2,7 +2,7 @@
 
 from .codec import BYTE_ORDER, decode_word
 from .isa import WORD_BYTES, Instruction, Operation
-from .memory import ADDRESS_COUNT, Memory
+from .memory import ADDRESS_COUNT, MAX_WORD, Memory
 
 
 class Machine:
@@ -35,7 +35,7 @@ class Machine:
                 raise ValueError(f"команда по адресу {address}: {exc}") from exc
 
     def execute(self, instruction: Instruction) -> None:
-        """Выполнить базовую команду с памятью или константой."""
+        """Выполнить одну из четырёх команд варианта 29."""
         match instruction.operation, instruction.operand:
             case Operation.LOAD, int(value):
                 self.accumulator = value
@@ -43,6 +43,7 @@ class Machine:
                 self.accumulator = self.memory.read(self.accumulator)
             case Operation.STORE, int(address):
                 self.memory.write(address, self.accumulator)
+            case Operation.NOT, None:
+                self.accumulator = ~self.accumulator & MAX_WORD
             case _:
-                name = instruction.operation.name
-                raise ValueError(f"{name} ещё не реализована интерпретатором")
+                raise ValueError("недопустимая команда")
