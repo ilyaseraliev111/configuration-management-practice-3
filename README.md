@@ -24,6 +24,16 @@ Python 3.10+, стандартная библиотека. Сборка и ус�
 
 ## Проверка этапа 2
 
+Быстрая демонстрация на этой ветке из корня проекта:
+
+```powershell
+python examples/demo_stage2.py
+```
+
+Скрипт сам подставляет пути и проверяет результат.
+
+Для прямого запуска через CLI:
+
 ```sh
 python -m src.main assemble examples/opcodes.asm out/opcodes.bin --test
 python -m unittest discover -s tests -v
